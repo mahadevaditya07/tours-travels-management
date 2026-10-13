@@ -23,6 +23,22 @@ export default function MyBookings() {
 
   useEffect(() => { getMyBookings().then(setBookings).finally(() => setLoading(false)); }, []);
 
+  // Helper to determine displayed status based on booking date
+  const getDisplayStatus = (booking) => {
+    const status = booking.status;
+    const dateStr = booking.travelDate || booking.date;
+    if (!dateStr) return status;
+    const travelDate = new Date(dateStr);
+    const now = new Date();
+    if (status === 'Confirmed' && travelDate < now) {
+      return 'Done';
+    }
+    if (status === 'Pending' && travelDate < now) {
+      return 'Expired';
+    }
+    return status;
+  };
+
   const cancel = async id => {
     await cancelBooking(id);
     setBookings(await getMyBookings());
@@ -63,7 +79,7 @@ export default function MyBookings() {
                   <span>{b.vehicle}</span>
                   <strong>₹{Number(b.totalPrice !== undefined ? b.totalPrice : b.total || 0).toLocaleString("en-IN")}</strong>
                 </div>
-                <div className={`status ${String(b.status).toLowerCase()}`}>{b.status}</div>
+                <div className={`status ${String(getDisplayStatus(b)).toLowerCase()}`}>{getDisplayStatus(b)}</div>
                 <div className="booking-actions">
                   <button className="btn btn-outline" onClick={() => setSelectedBooking(b)}>View details</button>
                   {b.status !== "Cancelled" && b.status !== "Completed" && <button className="btn btn-danger" onClick={() => cancel(b.id || b._id)}>Cancel</button>}
@@ -101,8 +117,8 @@ export default function MyBookings() {
 
                 <div className="modal-field">
                   <label>Status</label>
-                  <span className={`status ${String(selectedBooking.status).toLowerCase()}`} style={{ display: 'inline-block', width: 'fit-content' }}>
-                    {selectedBooking.status}
+                  <span className={`status ${String(getDisplayStatus(selectedBooking)).toLowerCase()}`} style={{ display: 'inline-block', width: 'fit-content' }}>
+                    {getDisplayStatus(selectedBooking)}
                   </span>
                 </div>
 
