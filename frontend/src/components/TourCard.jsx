@@ -8,15 +8,16 @@ export default function TourCard({ tour }) {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
   const [editing, setEditing] = useState(false);
-  const [localPrice, setLocalPrice] = useState(tour.price);
-  const [inputPrice, setInputPrice] = useState(tour.price);
+  const [localPrice, setLocalPrice] = useState(tour.pricePerPerson ?? tour.price);
+  const [inputPrice, setInputPrice] = useState(tour.pricePerPerson ?? tour.price);
   const [saving, setSaving] = useState(false);
   const toast = useToast();
 
   useEffect(() => {
-    setLocalPrice(tour.price);
-    setInputPrice(tour.price);
-  }, [tour.price, tour.id, tour._id]);
+    const displayedPrice = tour.pricePerPerson ?? tour.price;
+    setLocalPrice(displayedPrice);
+    setInputPrice(displayedPrice);
+  }, [tour.price, tour.pricePerPerson, tour.id, tour._id]);
 
   const onSavePrice = async () => {
     const value = Number(inputPrice);
@@ -25,8 +26,8 @@ export default function TourCard({ tour }) {
       setSaving(true);
       // attempt backend update
       try {
-        await updateTour(tour.id || tour._id, { price: value });
-        toast?.showToast('Tour price updated', { type: 'success' });
+        await updateTour(tour.id || tour._id, { pricePerPerson: value });
+        toast?.showToast('Per-person tour price updated', { type: 'success' });
       } catch (e) {
         toast?.showToast('Saved locally — backend failed', { type: 'error' });
       }

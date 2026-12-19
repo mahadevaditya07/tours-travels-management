@@ -1,5 +1,5 @@
 /* Booking styles moved from App.css */
-.booking-layout { display:grid; grid-template-columns:1fr 350px; gap:24px; }
+.booking-layout { display:grid; grid-template-columns:minmax(0, 1fr) minmax(300px, 350px); align-items:start; gap:24px; }
 .booking-form { padding:28px; display:grid; gap:20px; }
 .booking-form h2 { margin:0; font-size:1.2rem; }
 .trip-summary { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
@@ -20,6 +20,7 @@
 .price-total strong { color:var(--primary-2); font-size:1.15rem; }
 
 @media (max-width: 950px) {
-  .booking-layout { grid-template-columns:1fr; }
+  .booking-layout { grid-template-columns:minmax(0, 1fr); }
+  .price-card { position:static; }
 }
 /* Booking styles are included in App.css for this generated starter. */

@@ -43,7 +43,7 @@ export default function TourDetails() {
       return false;
     }
   });
-  const priceVal = Number(tour.price || 0);
+  const priceVal = Number(tour.pricePerPerson ?? tour.price ?? 0);
 
   return <div className="page detail-page"><div className="container detail-hero"><img src={tour.image || "/images/gokarna.jpg"} alt={tour.title || "Tour"}/><div className="detail-hero-overlay"><span className="eyebrow">{tour.category || "Tour"} · {tour.destination}</span><h1 className="display-title">{tour.title}</h1><p>{tour.description}</p></div></div>
     <div className="container detail-grid"><main>

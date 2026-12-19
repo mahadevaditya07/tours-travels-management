@@ -11,6 +11,16 @@ const formatDate = (dateVal) => {
   return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 };
 
+const isTravelDateFuture = (dateVal) => {
+  if (!dateVal) return false;
+  const date = new Date(dateVal);
+  if (Number.isNaN(date.getTime())) return false;
+  const dateKey = date.toISOString().slice(0, 10);
+  const now = new Date();
+  const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  return dateKey > todayKey;
+};
+
 export default function AdminBookings() {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -76,6 +86,7 @@ export default function AdminBookings() {
       <div className="admin-grid">
         <div className="admin-stat-card"><span>Confirmed</span><strong>{bookings.filter(b => b.status === 'Confirmed').length}</strong><small>Active Bookings</small></div>
         <div className="admin-stat-card"><span>Pending</span><strong>{bookings.filter(b => b.status === 'Pending').length}</strong><small>Awaiting Verification</small></div>
+        <div className="admin-stat-card"><span>Completed</span><strong>{bookings.filter(b => b.status === 'Completed').length}</strong><small>Travel date passed</small></div>
         <div className="admin-stat-card"><span>Cancelled</span><strong>{bookings.filter(b => b.status === 'Cancelled').length}</strong><small>Cancelled Trips</small></div>
         <div className="admin-stat-card"><span>Total All</span><strong>{bookings.length}</strong><small>All Records</small></div>
       </div>
@@ -97,6 +108,12 @@ export default function AdminBookings() {
               Pending ({bookings.filter(b => b.status === 'Pending').length})
             </button>
             <button
+              className={`btn ${bookingTab === 'Completed' ? 'btn-primary' : 'btn-outline'}`}
+              onClick={() => setBookingTab('Completed')}
+            >
+              Completed ({bookings.filter(b => b.status === 'Completed').length})
+            </button>
+            <button
               className={`btn ${bookingTab === 'Cancelled' ? 'btn-primary' : 'btn-outline'}`}
               onClick={() => setBookingTab('Cancelled')}
             >
@@ -106,7 +123,7 @@ export default function AdminBookings() {
         </div>
 
         <div className="admin-table-wrap">
-          <table className="admin-table">
+          <table className="admin-table admin-bookings-table">
             <thead>
               <tr>
                 <th>Booking ID</th>
@@ -139,15 +156,17 @@ export default function AdminBookings() {
                       </span>
                     </td>
                     <td><strong>₹{Number(b.totalPrice || b.total || 0).toLocaleString('en-IN')}</strong></td>
-                    <td style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    <td>
+                      <div className="admin-booking-actions">
                       <button className="btn btn-secondary" style={{ padding: '4px 10px', fontSize: '0.8rem' }} onClick={() => setSelectedBooking(b)}>
                         View
                       </button>
-                      {b.status !== 'Cancelled' && (
+                      {['Pending', 'Confirmed'].includes(b.status) && isTravelDateFuture(b.travelDate || b.date) && (
                         <button className="btn btn-danger" style={{ padding: '4px 10px', fontSize: '0.8rem' }} onClick={() => handleCancelBooking(b._id || b.id)}>
                           Cancel
                         </button>
                       )}
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -166,9 +185,9 @@ export default function AdminBookings() {
       {/* Booking Details Modal */}
       {selectedBooking && (
         <div className="modal-backdrop" onClick={() => setSelectedBooking(null)}>
-          <div className="modal-card" onClick={e => e.stopPropagation()}>
+          <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="admin-booking-modal-title" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
-              <h2>Booking Details</h2>
+              <h2 id="admin-booking-modal-title">Booking Details</h2>
               <button className="modal-close" onClick={() => setSelectedBooking(null)}>✕</button>
             </div>
 
@@ -264,7 +283,7 @@ export default function AdminBookings() {
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 20 }}>
-              {selectedBooking.status !== 'Cancelled' && (
+              {['Pending', 'Confirmed'].includes(selectedBooking.status) && isTravelDateFuture(selectedBooking.travelDate || selectedBooking.date) && (
                 <button className="btn btn-danger" onClick={() => handleCancelBooking(selectedBooking._id || selectedBooking.id)}>
                   Cancel Booking
                 </button>

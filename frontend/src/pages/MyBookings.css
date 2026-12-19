@@ -1,15 +1,17 @@
 /* MyBookings styles moved from App.css */
-.booking-list { display:grid; gap:14px; }
-.booking-item { padding:20px; display:grid; grid-template-columns:110px 1.5fr 1fr auto auto; gap:20px; align-items:center; }
-.booking-item h2 { margin:5px 0; font-size:1.05rem; }
-.booking-item p { margin:0; font-size:.76rem; }
-.booking-id span,.booking-info span { display:block; color:var(--muted); font-size:.68rem; }
-.booking-id strong { color:var(--primary-2); font-size:.8rem; }
-.booking-info { display:grid; gap:5px; }
-.booking-info strong { margin-top:4px; }
+.my-bookings-page .booking-list { display:grid; gap:14px; }
+.my-bookings-page .booking-item { min-width:0; padding:20px; display:grid; grid-template-columns:minmax(110px, .7fr) minmax(220px, 1.8fr) minmax(130px, .9fr) auto minmax(150px, auto); gap:18px; align-items:center; }
+.my-bookings-page .booking-item > * { min-width:0; }
+.my-bookings-page .booking-item h2 { margin:5px 0; font-size:1.05rem; overflow-wrap:anywhere; }
+.my-bookings-page .booking-item p { margin:0; font-size:.76rem; line-height:1.5; }
+.my-bookings-page .booking-id span,.my-bookings-page .booking-info span { display:block; color:var(--muted); font-size:.68rem; }
+.my-bookings-page .booking-id strong { display:block; color:var(--primary-2); font-size:.8rem; overflow-wrap:anywhere; }
+.my-bookings-page .booking-info { display:grid; gap:5px; }
+.my-bookings-page .booking-info .booking-total { margin-top:4px; color:var(--primary-2); font-size:1.05rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.my-bookings-page .booking-item > .status { justify-self:start; white-space:nowrap; }
 .status { padding:7px 9px; border-radius:9px; font-size:.68rem; text-transform:capitalize; background:rgba(35,196,168,.09); color:#9ceee2; }
 .status.cancelled { color:#ff9da8; background:rgba(255,107,122,.09); }
-.booking-actions { display:flex; gap:9px; flex-wrap:wrap; }
+.my-bookings-page .booking-actions { display:flex; justify-content:flex-end; gap:9px; flex-wrap:wrap; }
 
 .booking-actions .btn {
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
@@ -50,8 +52,23 @@
   transform: translateY(-2px);
 }
 
-@media (max-width: 950px) {
-  .booking-item { grid-template-columns:1fr 1fr; }
+@media (max-width: 1100px) {
+  .my-bookings-page .booking-item { grid-template-columns:minmax(100px, .7fr) minmax(200px, 1.5fr) minmax(130px, .8fr) auto; }
+  .my-bookings-page .booking-actions { grid-column:2 / -1; justify-content:flex-start; }
+}
+
+@media (max-width: 720px) {
+  .my-bookings-page .booking-item { grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:14px; padding:16px; }
+  .my-bookings-page .booking-item > :nth-child(2) { grid-column:1 / -1; grid-row:1; }
+  .my-bookings-page .booking-item > .status { justify-self:end; align-self:center; }
+  .my-bookings-page .booking-actions { grid-column:1 / -1; justify-content:flex-start; }
+}
+
+@media (max-width: 420px) {
+  .my-bookings-page .booking-item { grid-template-columns:minmax(0, 1fr); }
+  .my-bookings-page .booking-item > :nth-child(2),
+  .my-bookings-page .booking-actions { grid-column:1; }
+  .my-bookings-page .booking-item > .status { justify-self:start; }
 }
 
 /* Modal styles for View Details matching website theme */
@@ -176,4 +193,4 @@
   margin-top: 28px;
   padding-top: 20px;
   border-top: 1px solid var(--border, rgba(255, 255, 255, 0.09));
-}
+}

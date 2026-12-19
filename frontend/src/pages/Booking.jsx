@@ -74,13 +74,6 @@ export default function Booking() {
   }, []);
 
   const vehicle = useMemo(() => {
-    if (!hasCustomPlanner && tour?.vehicle) {
-      const matchTourVehicle = vehicleList.find(
-        (v) => v.name === tour.vehicle || v.id === tour.vehicle || v._id === tour.vehicle
-      );
-      if (matchTourVehicle) return matchTourVehicle;
-    }
-
     if (selectedVehicleId) {
       const match = vehicleList.find(
         (v) => v.id === selectedVehicleId || v._id === selectedVehicleId || v.name === selectedVehicleId
@@ -172,7 +165,7 @@ export default function Booking() {
     return Math.max(0, (days - 1) * 1000);
   }, [dayCharges, days]);
 
-  const tourBaseCost = (tour?.price || 0) * Number(members || 1);
+  const tourBaseCost = Number(tour?.pricePerPerson ?? tour?.price ?? 0) * Number(members || 1);
   const total = tourBaseCost + travelCost + additionalCharges;
 
   const submit = async (e) => {
@@ -186,7 +179,7 @@ export default function Booking() {
     try {
       const booking = await createBooking({
         traveler,
-        tourId: tour?.id || null,
+        tourId: tour?._id || tour?.id || null,
         tour: tour?.title || "Custom trip",
         start: routeStart,
         destination: routeDestination,
@@ -344,7 +337,7 @@ export default function Booking() {
                 style={{ padding: "4px 8px", borderRadius: 6, border: "1px solid var(--border)", background: "#0a1726", color: "#fff", fontSize: "0.88rem" }}
               >
                 {vehicleList.map((v) => (
-                  <option key={v._id || v.id} value={v.id || v._id || v.name}>
+                  <option key={v._id || v.id || v.name} value={v.id || v._id || v.name}>
                     {v.name} ({v.capacity} seats, ₹{v.costPerKm}/km)
                   </option>
                 ))}

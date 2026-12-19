@@ -29,11 +29,17 @@ export default function MyBookings() {
     const dateStr = booking.travelDate || booking.date;
     if (!dateStr) return status;
     const travelDate = new Date(dateStr);
+    if (Number.isNaN(travelDate.getTime())) return status;
+    const travelDay = travelDate.toISOString().slice(0, 10);
     const now = new Date();
-    if (status === 'Confirmed' && travelDate < now) {
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const tripEndDate = new Date(`${travelDay}T00:00:00`);
+    tripEndDate.setDate(tripEndDate.getDate() + Math.max(1, Number(booking.days) || 1));
+    const tripEndDay = `${tripEndDate.getFullYear()}-${String(tripEndDate.getMonth() + 1).padStart(2, '0')}-${String(tripEndDate.getDate()).padStart(2, '0')}`;
+    if (status === 'Confirmed' && tripEndDay <= today) {
       return 'Done';
     }
-    if (status === 'Pending' && travelDate < now) {
+    if (status === 'Pending' && travelDay < today) {
       return 'Expired';
     }
     return status;
@@ -56,7 +62,7 @@ export default function MyBookings() {
   if (loading) return <Loading text="Loading your bookings..." />;
 
   return (
-    <div className="page">
+    <div className="page my-bookings-page">
       <div className="container page-title-wrap">
         <span className="eyebrow">Your journeys</span>
         <h1 className="section-title">My bookings.</h1>
@@ -77,12 +83,12 @@ export default function MyBookings() {
                 <div className="booking-info">
                   <span>{b.members} traveler{b.members > 1 ? 's' : ''}</span>
                   <span>{b.vehicle}</span>
-                  <strong>₹{Number(b.totalPrice !== undefined ? b.totalPrice : b.total || 0).toLocaleString("en-IN")}</strong>
+                  <strong className="booking-total">₹{Number(b.totalPrice !== undefined ? b.totalPrice : b.total || 0).toLocaleString("en-IN")}</strong>
                 </div>
                 <div className={`status ${String(getDisplayStatus(b)).toLowerCase()}`}>{getDisplayStatus(b)}</div>
                 <div className="booking-actions">
                   <button className="btn btn-outline" onClick={() => setSelectedBooking(b)}>View details</button>
-                  {b.status !== "Cancelled" && b.status !== "Completed" && <button className="btn btn-danger" onClick={() => cancel(b.id || b._id)}>Cancel</button>}
+                  {['Pending', 'Confirmed'].includes(b.status) && getDisplayStatus(b) !== 'Done' && getDisplayStatus(b) !== 'Expired' && <button className="btn btn-danger" onClick={() => cancel(b.id || b._id)}>Cancel</button>}
                   {b.status === "Completed" && (
                     ratingOpenId === (b.id || b._id)
                       ? <StarRating onRate={(v) => rate(b.id || b._id, v)} />
@@ -220,7 +226,7 @@ export default function MyBookings() {
               </div>
 
               <div className="modal-actions">
-                {selectedBooking.status !== "Cancelled" && selectedBooking.status !== "Completed" && (
+                {['Pending', 'Confirmed'].includes(selectedBooking.status) && getDisplayStatus(selectedBooking) !== 'Done' && getDisplayStatus(selectedBooking) !== 'Expired' && (
                   <button className="btn btn-danger" onClick={() => cancel(selectedBooking.id || selectedBooking._id)}>
                     Cancel Booking
                   </button>

@@ -8,6 +8,7 @@ export default function ProtectedRoute() {
 
   if (loading) return <Loading text="Checking your session..." />;
   if (!isAuthenticated) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (location.pathname.startsWith('/admin') && user?.role !== 'admin') return <Navigate to="/dashboard" replace />;
   if (user?.role === 'admin' && !location.pathname.startsWith('/admin')) return <Navigate to="/admin" replace />;
   return <Outlet />;
 }

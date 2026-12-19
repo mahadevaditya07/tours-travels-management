@@ -2,6 +2,33 @@ const Booking = require('../models/Booking');
 const Tour = require('../models/Tour');
 const crypto = require('crypto');
 
+const startOfToday = () => {
+  const date = new Date();
+  date.setHours(0, 0, 0, 0);
+  return date;
+};
+
+exports.completePastConfirmedBookings = async () => {
+  const today = startOfToday();
+  const candidates = await Booking.find({
+    status: 'Confirmed',
+    travelDate: { $lt: today },
+  }).select('_id travelDate days').lean();
+
+  const completedIds = candidates.filter((booking) => {
+    const tripEndDate = new Date(booking.travelDate);
+    tripEndDate.setHours(0, 0, 0, 0);
+    tripEndDate.setDate(tripEndDate.getDate() + Math.max(1, Number(booking.days) || 1));
+    return tripEndDate <= today;
+  }).map((booking) => booking._id);
+
+  if (!completedIds.length) return null;
+  return Booking.updateMany(
+    { _id: { $in: completedIds }, status: 'Confirmed' },
+    { $set: { status: 'Completed' } }
+  );
+};
+
 const buildBookingDetailsText = (booking) => {
   return [
     `Booking ID: ${booking.bookingId}`,
@@ -59,9 +86,11 @@ const sendCancellationNotification = async (booking) => {
 exports.createBooking = async (req, res) => {
   try {
     const b = req.body;
-    const t = b.tour
-      ? await Tour.findById(b.tour).catch(() => null)
-      : null;
+    let t = null;
+    if (b.tour) {
+      t = await Tour.findById(b.tour).catch(() => null);
+      if (!t) t = await Tour.findOne({ id: String(b.tour) }).catch(() => null);
+    }
 
     // Required fields
     if (
@@ -246,6 +275,7 @@ exports.createBooking = async (req, res) => {
 
 exports.getMyBookings = async (req, res) => {
   try {
+    await exports.completePastConfirmedBookings();
     const bookings = await Booking.find({ user: req.user._id }).populate('tour', 'title destination image price').sort({ createdAt: -1 });
     res.json({ success: true, bookings });
   } catch (e) {
@@ -260,6 +290,19 @@ exports.cancelBooking = async (req, res) => {
       b = await Booking.findOne({ bookingId: req.params.id, user: req.user._id });
     }
     if (!b) return res.status(404).json({ success: false, message: 'Booking not found.' });
+    const today = startOfToday();
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    if (b.travelDate < tomorrow) {
+      if (b.status === 'Confirmed' && b.travelDate < today) {
+        b.status = 'Completed';
+        await b.save();
+      }
+      return res.status(400).json({ success: false, message: 'Bookings cannot be cancelled on or after the travel date.' });
+    }
+    if (!['Pending', 'Confirmed'].includes(b.status)) {
+      return res.status(400).json({ success: false, message: `A ${b.status.toLowerCase()} booking cannot be cancelled.` });
+    }
     b.status = 'Cancelled';
     await b.save();
     await sendCancellationNotification(b);

@@ -51,6 +51,7 @@ export default function AdminDashboard() {
         <div className="admin-stat-card"><span>Total Users</span><strong>{dashboard?.summary?.totalUsers ?? 0}</strong><small>Registered Accounts</small></div>
         <div className="admin-stat-card"><span>Total Bookings</span><strong>{dashboard?.summary?.totalBookings ?? 0}</strong><small>All Time</small></div>
         <div className="admin-stat-card"><span>Pending Bookings</span><strong>{dashboard?.summary?.pendingBookings ?? 0}</strong><small>Need Review</small></div>
+        <div className="admin-stat-card"><span>Completed</span><strong>{dashboard?.summary?.completedBookings ?? 0}</strong><small>Travel date passed</small></div>
         <div className="admin-stat-card"><span>Cancelled</span><strong>{dashboard?.summary?.cancelledBookings ?? 0}</strong><small>Cancelled Bookings</small></div>
       </div>
 

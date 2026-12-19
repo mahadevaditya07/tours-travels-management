@@ -6,7 +6,7 @@ const Booking = require('../models/Booking');
 const Vehicle = require('../models/Vehicle');
 const DayCharge = require('../models/DayCharge');
 const { protect, adminOnly } = require('../middleware/authMiddleware');
-const { sendCancellationNotification } = require('../controllers/bookingController');
+const { sendCancellationNotification, completePastConfirmedBookings } = require('../controllers/bookingController');
 const mailer = require('../utils/mailer');
 
 router.use(protect);
@@ -14,19 +14,27 @@ router.use(adminOnly);
 
 router.get('/dashboard', async (req, res) => {
   try {
-    const [users, bookings, vehicles, dayCharges] = await Promise.all([
+    await completePastConfirmedBookings();
+    const [users, bookings, vehicles, dayCharges, totalUsers, totalBookings, pendingBookings, confirmedBookings, completedBookings, cancelledBookings] = await Promise.all([
       User.find().select('-password').sort({ createdAt: -1 }),
       Booking.find().sort({ createdAt: -1 }).limit(50),
       Vehicle.find().sort({ costPerKm: 1 }),
       DayCharge.find().sort({ days: 1 }),
+      User.countDocuments(),
+      Booking.countDocuments(),
+      Booking.countDocuments({ status: 'Pending' }),
+      Booking.countDocuments({ status: 'Confirmed' }),
+      Booking.countDocuments({ status: 'Completed' }),
+      Booking.countDocuments({ status: 'Cancelled' }),
     ]);
 
     const summary = {
-      totalUsers: users.length,
-      totalBookings: bookings.length,
-      pendingBookings: bookings.filter(b => b.status === 'Pending').length,
-      confirmedBookings: bookings.filter(b => b.status === 'Confirmed').length,
-      cancelledBookings: bookings.filter(b => b.status === 'Cancelled').length,
+      totalUsers,
+      totalBookings,
+      pendingBookings,
+      confirmedBookings,
+      completedBookings,
+      cancelledBookings,
       activeVehicles: vehicles.length,
     };
 
@@ -56,6 +64,9 @@ router.delete('/users/:id', async (req, res) => {
   try {
     const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ success: false, message: 'User not found.' });
+    if (user.role === 'admin' || String(user._id) === String(req.user._id)) {
+      return res.status(403).json({ success: false, message: 'Administrator accounts cannot be deleted here.' });
+    }
     // Notify the user by email that their account was deleted by an admin
     try {
       if (user.email) {
@@ -79,6 +90,7 @@ router.delete('/users/:id', async (req, res) => {
 
 router.get('/bookings', async (req, res) => {
   try {
+    await completePastConfirmedBookings();
     const bookings = await Booking.find().sort({ createdAt: -1 });
     res.json({ success: true, bookings });
   } catch (error) {
@@ -201,6 +213,20 @@ router.put('/bookings/:id/cancel', async (req, res) => {
     const booking = await Booking.findById(req.params.id);
     if (!booking) {
       return res.status(404).json({ success: false, message: 'Booking not found.' });
+    }
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    if (booking.travelDate < tomorrow) {
+      if (booking.status === 'Confirmed' && booking.travelDate < today) {
+        booking.status = 'Completed';
+        await booking.save();
+      }
+      return res.status(400).json({ success: false, message: 'Bookings cannot be cancelled on or after the travel date.' });
+    }
+    if (!['Pending', 'Confirmed'].includes(booking.status)) {
+      return res.status(400).json({ success: false, message: `A ${booking.status.toLowerCase()} booking cannot be cancelled.` });
     }
     booking.status = 'Cancelled';
     await booking.save();

@@ -40,6 +40,37 @@ describe('Admin flows (integration)', () => {
     expect(loginRes.body.token).toBeTruthy();
     adminToken = loginRes.body.token;
 
+    const User = require('../models/User');
+    const adminUser = await User.findOne({ role: 'admin' });
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const Booking = require('../models/Booking');
+    const pastBooking = await Booking.create({
+      user: adminUser._id,
+      name: 'Past trip customer',
+      email: 'past-trip@example.com',
+      phone: '9000000000',
+      startLocation: 'Hubli',
+      destination: 'Udupi',
+      travelDate: yesterday,
+      members: 1,
+      vehicle: 'Sedan',
+      totalPrice: 1000,
+      status: 'Confirmed',
+    });
+
+    const bookingsRes = await request(app)
+      .get('/api/admin/bookings')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(bookingsRes.statusCode).toBe(200);
+    expect(bookingsRes.body.bookings.find(b => b._id === String(pastBooking._id)).status).toBe('Completed');
+
+    const cancelPast = await request(app)
+      .put(`/api/admin/bookings/${pastBooking._id}/cancel`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(cancelPast.statusCode).toBe(400);
+    expect((await Booking.findById(pastBooking._id)).status).toBe('Completed');
+
     // create a tour as admin
     const tourPayload = { title: 'Test Tour', destination: 'Testland', price: 1000 };
     const createRes = await request(app).post('/api/tours').set('Authorization', `Bearer ${adminToken}`).send(tourPayload);
@@ -71,5 +102,9 @@ describe('Admin flows (integration)', () => {
     const del = await request(app).delete(`/api/admin/users/${created._id}`).set('Authorization', `Bearer ${adminToken}`);
     expect(del.statusCode).toBe(200);
     expect(del.body.success).toBeTruthy();
+
+    const admin = users.find(u => u.role === 'admin');
+    const deleteAdmin = await request(app).delete(`/api/admin/users/${admin._id}`).set('Authorization', `Bearer ${adminToken}`);
+    expect(deleteAdmin.statusCode).toBe(403);
   }, 20000);
 });

@@ -59,7 +59,7 @@ main { min-height:calc(100vh - 80px); }
   .hero-grid,.why-grid,.dashboard-grid,.detail-grid,.planner-grid,.booking-layout,.profile-grid { grid-template-columns:1fr; }
   .hero-visual { max-width:650px; width:100%; margin:auto; }
   .hero-photo { height:470px; }
-  .dashboard-side,.booking-card { position:static; }
+  .dashboard-side,.booking-card,.price-card { position:static; }
   .filter-panel { position:static; }
   .tours-layout { grid-template-columns:1fr; }
   .booking-item { grid-template-columns:1fr 1fr; }

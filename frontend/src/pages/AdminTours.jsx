@@ -139,7 +139,7 @@ export default function AdminTours() {
         <div style={{ display: 'grid', gap: 16 }}>
           {toursList.map((t) => (
             <div key={t._id || t.id} className="admin-price-item">
-              <div className="admin-price-meta">
+              <div className="admin-price-meta admin-tour-meta">
                 <strong style={{ fontSize: '1.1rem' }}>{t.title}</strong>
                 <span>{t.destination} · {t.duration}</span>
                 {t.vehicle && (
@@ -149,50 +149,54 @@ export default function AdminTours() {
                 )}
               </div>
 
-              <div className="admin-price-controls">
-                <label htmlFor={`tour-price-${t._id || t.id}`}>Package Price (₹)</label>
-                <input
-                  key={`price-${t._id || t.id}-${t.price}`}
-                  id={`tour-price-${t._id || t.id}`}
-                  type="number"
-                  min="1"
-                  step="1"
-                  defaultValue={t.price}
-                />
-                <button
-                  className="btn btn-primary"
-                  type="button"
-                  onClick={() => handleTourPriceUpdate(t._id || t.id)}
-                  disabled={savingTourId === (t._id || t.id)}
-                >
-                  {savingTourId === (t._id || t.id) ? 'Saving...' : 'Update'}
-                </button>
+              <div className="admin-price-controls admin-tour-pricing">
+                <div className="admin-tour-price-field">
+                  <label htmlFor={`tour-price-${t._id || t.id}`}>Package Price (₹)</label>
+                  <input
+                    key={`price-${t._id || t.id}-${t.price}`}
+                    id={`tour-price-${t._id || t.id}`}
+                    type="number"
+                    min="1"
+                    step="1"
+                    defaultValue={t.price}
+                  />
+                  <button
+                    className="btn btn-primary"
+                    type="button"
+                    onClick={() => handleTourPriceUpdate(t._id || t.id)}
+                    disabled={savingTourId === (t._id || t.id)}
+                  >
+                    {savingTourId === (t._id || t.id) ? 'Saving...' : 'Update'}
+                  </button>
+                </div>
 
-                <label htmlFor={`tour-perperson-${t._id || t.id}`}>Price / person (₹)</label>
-                <input
-                  key={`perperson-${t._id || t.id}-${t.pricePerPerson ?? t.price}`}
-                  id={`tour-perperson-${t._id || t.id}`}
-                  type="number"
-                  min="1"
-                  step="1"
-                  defaultValue={t.pricePerPerson ?? t.price}
-                />
-                <button
-                  className="btn btn-secondary"
-                  type="button"
-                  onClick={() => handleTourPerPersonUpdate(t._id || t.id)}
-                  disabled={savingTourId === (t._id || t.id)}
-                >
-                  {savingTourId === (t._id || t.id) ? 'Saving...' : 'Update per-person'}
-                </button>
+                <div className="admin-tour-price-field">
+                  <label htmlFor={`tour-perperson-${t._id || t.id}`}>Price / person (₹)</label>
+                  <input
+                    key={`perperson-${t._id || t.id}-${t.pricePerPerson ?? t.price}`}
+                    id={`tour-perperson-${t._id || t.id}`}
+                    type="number"
+                    min="1"
+                    step="1"
+                    defaultValue={t.pricePerPerson ?? t.price}
+                  />
+                  <button
+                    className="btn btn-secondary"
+                    type="button"
+                    onClick={() => handleTourPerPersonUpdate(t._id || t.id)}
+                    disabled={savingTourId === (t._id || t.id)}
+                  >
+                    {savingTourId === (t._id || t.id) ? 'Saving...' : 'Update per-person'}
+                  </button>
+                </div>
               </div>
 
               {/* Assign Vehicle Section */}
-              <div style={{ gridColumn: '1 / -1', marginTop: 12, borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: 10 }}>
+              <div className="admin-tour-section" style={{ marginTop: 12, borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: 10 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                   <strong style={{ fontSize: '0.88rem', color: 'var(--primary-2, #62e6d0)' }}>Assign Tour Vehicle</strong>
                 </div>
-                <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+                <div className="admin-tour-inline">
                   <select
                     id={`tour-vehicle-${t._id || t.id}`}
                     defaultValue={t.vehicle || ''}
@@ -218,7 +222,7 @@ export default function AdminTours() {
               </div>
 
               {/* Dates Management Section */}
-              <div style={{ gridColumn: '1 / -1', marginTop: 10, borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: 10 }}>
+              <div className="admin-tour-section" style={{ marginTop: 10, borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: 10 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                   <strong style={{ fontSize: '0.88rem', color: 'var(--primary-2, #62e6d0)' }}>Available Dates</strong>
                 </div>
@@ -261,7 +265,7 @@ export default function AdminTours() {
                 </div>
 
                 {/* Add Date Input */}
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 8 }}>
+                <div className="admin-tour-date-controls">
                   <input
                     type="date"
                     id={`add-date-${t._id || t.id}`}
